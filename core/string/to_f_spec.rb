@@ -160,4 +160,13 @@ describe "String#to_f" do
       "1.e-2".to_f.should be_close(0.01, TOLERANCE)
     end
   end
+
+  it "returns zero for a zero mantissa regardless of the exponent" do
+    "0e1000".to_f.should be_positive_zero
+    "-0e1000".to_f.should be_negative_zero
+    "0.0e2147483647".to_f.should be_positive_zero
+    "-0.0e2147483647".to_f.should be_negative_zero
+    "0e99999999999999999999".to_f.should be_positive_zero
+    "-0e99999999999999999999".to_f.should be_negative_zero
+  end
 end
