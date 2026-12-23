@@ -108,6 +108,13 @@ describe :tcpsocket_new, shared: true do
       @socket.should.instance_of?(TCPSocket)
     end
 
+    ruby_version_is "3.4" do
+      it "connects to a server when passed fast_fallback argument" do
+        @socket = TCPSocket.send(@method, @hostname, @server.port, fast_fallback: false)
+        @socket.should.instance_of?(TCPSocket)
+      end
+    end
+
     ruby_version_is "4.0" do
       it "connects to a server when passed open_timeout argument" do
         @socket = TCPSocket.send(@method, @hostname, @server.port, open_timeout: 1)
