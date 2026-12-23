@@ -199,15 +199,17 @@ describe "URI::Parser#parse" do
     file.should.is_a?(URI::Generic)
   end
 
-  if URI::DEFAULT_PARSER == URI::RFC2396_Parser
+  guard -> { URI::Parser == URI::RFC2396_Parser } do
     it "raises errors on malformed URIs" do
       -> { @parser.parse('http://a_b:80/') }.should.raise(URI::InvalidURIError)
       -> { @parser.parse('http://a_b/') }.should.raise(URI::InvalidURIError)
     end
-  elsif URI::DEFAULT_PARSER == URI::RFC3986_Parser
+  end
+
+  guard -> { URI::Parser == URI::RFC3986_Parser } do
     it "does not raise errors on URIs contained underscore" do
-      -> { @parser.parse('http://a_b:80/') }.should_not.raise(URI::InvalidURIError)
-      -> { @parser.parse('http://a_b/') }.should_not.raise(URI::InvalidURIError)
+      @parser.parse('http://a_b:80/').host.should == 'a_b'
+      @parser.parse('http://a_b/').host.should == 'a_b'
     end
   end
 end
