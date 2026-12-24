@@ -12,6 +12,12 @@ static VALUE integer_spec_rb_integer_pack(VALUE self, VALUE value,
   return INT2FIX(result);
 }
 
+static VALUE integer_spec_rb_integer_unpack(VALUE self, VALUE words,
+    VALUE numwords, VALUE wordsize, VALUE nails, VALUE flags) {
+  return rb_integer_unpack(RSTRING_PTR(words), NUM2SIZET(numwords),
+      NUM2SIZET(wordsize), NUM2SIZET(nails), NUM2INT(flags));
+}
+
 static VALUE integer_spec_rb_int_positive_pow(VALUE self, VALUE a, VALUE b) {
   return rb_int_positive_pow(FIX2INT(a), FIX2INT(b));
 }
@@ -52,6 +58,7 @@ void Init_integer_spec(void) {
 #endif
 
   rb_define_method(cls, "rb_integer_pack", integer_spec_rb_integer_pack, 6);
+  rb_define_method(cls, "rb_integer_unpack", integer_spec_rb_integer_unpack, 5);
   rb_define_method(cls, "rb_int_positive_pow", integer_spec_rb_int_positive_pow, 2);
 #ifdef RUBY_VERSION_IS_4_1
   rb_define_method(cls, "rb_int_parse_cstr", integer_spec_rb_int_parse_cstr, 4);
