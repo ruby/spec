@@ -55,6 +55,18 @@ VALUE regexp_spec_memcicmp(VALUE self, VALUE str1, VALUE str2) {
   return INT2FIX(rb_memcicmp(RSTRING_PTR(str1), RSTRING_PTR(str2), l1 < l2 ? l1 : l2));
 }
 
+static VALUE regexp_spec_RREGEXP_SRC(VALUE self, VALUE regexp) {
+  return RREGEXP_SRC(regexp);
+}
+
+static VALUE regexp_spec_RREGEXP_SRC_PTR(VALUE self, VALUE regexp) {
+  return rb_str_new(RREGEXP_SRC_PTR(regexp), RREGEXP_SRC_LEN(regexp));
+}
+
+static VALUE regexp_spec_RREGEXP_SRC_LEN(VALUE self, VALUE regexp) {
+  return LONG2NUM(RREGEXP_SRC_LEN(regexp));
+}
+
 void Init_regexp_spec(void) {
   VALUE cls = rb_define_class("CApiRegexpSpecs", rb_cObject);
   rb_define_method(cls, "match", regexp_spec_match, 2);
@@ -67,6 +79,9 @@ void Init_regexp_spec(void) {
   rb_define_method(cls, "rb_reg_options", regexp_spec_rb_reg_options, 1);
   rb_define_method(cls, "rb_reg_regcomp", regexp_spec_rb_reg_regcomp, 1);
   rb_define_method(cls, "rb_memcicmp", regexp_spec_memcicmp, 2);
+  rb_define_method(cls, "RREGEXP_SRC", regexp_spec_RREGEXP_SRC, 1);
+  rb_define_method(cls, "RREGEXP_SRC_PTR", regexp_spec_RREGEXP_SRC_PTR, 1);
+  rb_define_method(cls, "RREGEXP_SRC_LEN", regexp_spec_RREGEXP_SRC_LEN, 1);
 }
 
 #ifdef __cplusplus
