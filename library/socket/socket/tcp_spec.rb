@@ -123,6 +123,12 @@ platform_is_not :windows do
               connection.close
             end
           end
+
+          it 'connects over IPv4 when only the IPv4 address is listening and passed fast_fallback: false' do
+            @client = Socket.tcp('localhost', @port, connect_timeout: 10, fast_fallback: false)
+
+            @client.remote_address.ip_address.should == '127.0.0.1'
+          end
         end
       end
     end
