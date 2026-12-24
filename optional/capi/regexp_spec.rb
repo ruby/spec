@@ -129,4 +129,27 @@ describe "C-API Regexp function" do
       @p.rb_memcicmp('HELLp', 'Hello').should == 1
     end
   end
+
+  describe "RREGEXP_SRC" do
+    it "returns the source of the Regexp" do
+      @p.RREGEXP_SRC(/a/).should == "a"
+      @p.RREGEXP_SRC(/foo(?<bar>.*)\z/i).should == /foo(?<bar>.*)\z/i.source
+      @p.RREGEXP_SRC(Regexp.new("caf\u00e9")).should == "caf\u00e9"
+    end
+  end
+
+  describe "RREGEXP_SRC_PTR" do
+    it "returns a pointer to the source of the Regexp" do
+      @p.RREGEXP_SRC_PTR(/a/).should == "a"
+      @p.RREGEXP_SRC_PTR(/foo(?<bar>.*)\z/i).should == /foo(?<bar>.*)\z/i.source
+    end
+  end
+
+  describe "RREGEXP_SRC_LEN" do
+    it "returns the byte length of the source of the Regexp" do
+      @p.RREGEXP_SRC_LEN(/a/).should == 1
+      @p.RREGEXP_SRC_LEN(/foo(?<bar>.*)\z/i).should == /foo(?<bar>.*)\z/i.source.bytesize
+      @p.RREGEXP_SRC_LEN(Regexp.new("caf\u00e9")).should == 5
+    end
+  end
 end
