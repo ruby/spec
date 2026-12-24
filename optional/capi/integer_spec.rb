@@ -290,6 +290,68 @@ describe "CApiIntegerSpecs" do
     end
   end
 
+  describe "rb_integer_unpack" do
+    before :each do
+      @value = 0x9876_abcd_4532_ef01_0123_4567_89ab_cdef
+      @big_endian = "\x98\x76\xAB\xCD\x45\x32\xEF\x01\x01\x23\x45\x67\x89\xAB\xCD\xEF"
+      @little_endian = "\xEF\xCD\xAB\x89\x67\x45\x23\x01\x01\xEF\x32\x45\xCD\xAB\x76\x98"
+    end
+
+    it "converts zero" do
+      @s.rb_integer_unpack("\x00" * 9, 1, 9, 0, CApiIntegerSpecs::BIG_ENDIAN).should == 0
+    end
+
+    it "converts big endian words" do
+      @s.rb_integer_unpack(@big_endian, 2, 8, 0, CApiIntegerSpecs::BIG_ENDIAN).should == @value
+    end
+
+    it "converts little endian words" do
+      @s.rb_integer_unpack(@little_endian, 2, 8, 0, CApiIntegerSpecs::LITTLE_ENDIAN).should == @value
+    end
+
+    it "converts least significant word first, little endian words" do
+      flags = CApiIntegerSpecs::LSWORD | CApiIntegerSpecs::LITTLE_ENDIAN
+      @s.rb_integer_unpack(@little_endian, 2, 8, 0, flags).should == @value
+    end
+
+    it "converts most significant word first, little endian words" do
+      flags = CApiIntegerSpecs::MSWORD | CApiIntegerSpecs::LSBYTE
+      words = "\x01\xEF\x32\x45\xCD\xAB\x76\x98\xEF\xCD\xAB\x89\x67\x45\x23\x01"
+      @s.rb_integer_unpack(words, 2, 8, 0, flags).should == @value
+    end
+
+    it "returns a negative number with the negative flag" do
+      flags = CApiIntegerSpecs::LSWORD | CApiIntegerSpecs::LITTLE_ENDIAN | CApiIntegerSpecs::NEGATIVE
+      @s.rb_integer_unpack(@little_endian, 2, 8, 0, flags).should == -@value
+
+      flags = CApiIntegerSpecs::BIG_ENDIAN | CApiIntegerSpecs::NEGATIVE
+      @s.rb_integer_unpack(@big_endian, 2, 8, 0, flags).should == -@value
+    end
+
+    it "converts two's complement words" do
+      flags = CApiIntegerSpecs::LITTLE_ENDIAN | CApiIntegerSpecs::PACK_2COMP
+      @s.rb_integer_unpack("\xFF" * 16, 2, 8, 0, flags).should == -1
+      @s.rb_integer_unpack("\x00" * 8 + "\xC0" + "\xFF" * 7, 2, 8, 0, flags).should == -(2**70)
+    end
+
+    it "round-trips with rb_integer_pack" do
+      [
+        CApiIntegerSpecs::LSWORD | CApiIntegerSpecs::LITTLE_ENDIAN,
+        CApiIntegerSpecs::BIG_ENDIAN,
+        CApiIntegerSpecs::MSWORD | CApiIntegerSpecs::LSBYTE,
+      ].each do |flags|
+        [0, 1, 2**64 - 1, 2**64, 2**70, @value].each do |value|
+          [value, -value].each do |v|
+            words = "\x00" * 16
+            sign = @s.rb_integer_pack(v, words, 2, 8, 0, flags)
+            unpack_flags = sign < 0 ? flags | CApiIntegerSpecs::NEGATIVE : flags
+            @s.rb_integer_unpack(words, 2, 8, 0, unpack_flags).should == v
+          end
+        end
+      end
+    end
+  end
+
   describe "rb_int_positive_pow" do
     it "raises an integer to given power" do
       @s.rb_int_positive_pow(2, 3).should == 8
