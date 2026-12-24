@@ -58,6 +58,10 @@ static VALUE time_spec_rb_time_from_timspec_now(VALUE self, VALUE offset) {
   return rb_time_timespec_new(&ts, NUM2INT(offset));
 }
 
+static VALUE time_spec_rb_time_utc_offset(VALUE self, VALUE time) {
+  return rb_time_utc_offset(time);
+}
+
 static VALUE time_spec_TIMET2NUM(VALUE self) {
   time_t t = 10;
   return TIMET2NUM(t);
@@ -74,6 +78,7 @@ void Init_time_spec(void) {
   rb_define_method(cls, "rb_time_timespec", time_spec_rb_time_timespec, 1);
   rb_define_method(cls, "rb_time_timespec_new", time_spec_rb_time_timespec_new, 3);
   rb_define_method(cls, "rb_time_from_timespec", time_spec_rb_time_from_timspec_now, 1);
+  rb_define_method(cls, "rb_time_utc_offset", time_spec_rb_time_utc_offset, 1);
 }
 
 #ifdef __cplusplus

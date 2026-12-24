@@ -298,4 +298,24 @@ describe "CApiTimeSpecs" do
       (time - now).should be_close(0, TIME_TOLERANCE)
     end
   end
+
+  describe "rb_time_utc_offset" do
+    it "returns the UTC offset in seconds of a Time with a fixed offset" do
+      @s.rb_time_utc_offset(Time.at(0).getlocal("+09:00")).should == 32400
+      @s.rb_time_utc_offset(Time.at(0).getlocal("-03:30")).should == -12600
+    end
+
+    it "returns 0 for a UTC Time" do
+      @s.rb_time_utc_offset(Time.at(0).utc).should == 0
+    end
+
+    it "returns the local UTC offset for a local Time" do
+      now = Time.now
+      @s.rb_time_utc_offset(now).should == now.utc_offset
+
+      with_timezone("CET", 1) do
+        @s.rb_time_utc_offset(Time.local(2000, 1, 1)).should == 3600
+      end
+    end
+  end
 end
