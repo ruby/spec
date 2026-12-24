@@ -8,7 +8,9 @@ extern "C" {
 VALUE enumerator_spec_rb_enumeratorize(int argc, VALUE *argv, VALUE self) {
   VALUE obj, meth, args;
   rb_scan_args(argc, argv, "2*", &obj, &meth, &args);
-  return rb_enumeratorize(obj, meth, (int)RARRAY_LEN(args), RARRAY_PTR(args));
+  VALUE enumerator = rb_enumeratorize(obj, meth, (int)RARRAY_LEN(args), RARRAY_PTR(args));
+  RB_GC_GUARD(args);
+  return enumerator;
 }
 
 VALUE enumerator_spec_size_fn(VALUE obj, VALUE args, VALUE anEnum) {
@@ -18,7 +20,9 @@ VALUE enumerator_spec_size_fn(VALUE obj, VALUE args, VALUE anEnum) {
 VALUE enumerator_spec_rb_enumeratorize_with_size(int argc, VALUE *argv, VALUE self) {
   VALUE obj, meth, args;
   rb_scan_args(argc, argv, "2*", &obj, &meth, &args);
-  return rb_enumeratorize_with_size(obj, meth, (int)RARRAY_LEN(args), RARRAY_PTR(args), enumerator_spec_size_fn);
+  VALUE enumerator = rb_enumeratorize_with_size(obj, meth, (int)RARRAY_LEN(args), RARRAY_PTR(args), enumerator_spec_size_fn);
+  RB_GC_GUARD(args);
+  return enumerator;
 }
 
 void Init_enumerator_spec(void) {
