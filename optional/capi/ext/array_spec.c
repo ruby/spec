@@ -62,7 +62,9 @@ static VALUE array_spec_RARRAY_ASET(VALUE self, VALUE array, VALUE index, VALUE 
 static VALUE array_spec_rb_ary_aref(int argc, VALUE *argv, VALUE self) {
   VALUE ary, args;
   rb_scan_args(argc, argv, "1*", &ary, &args);
-  return rb_ary_aref((int)RARRAY_LEN(args), RARRAY_PTR(args), ary);
+  VALUE elem = rb_ary_aref((int)RARRAY_LEN(args), RARRAY_PTR(args), ary);
+  RB_GC_GUARD(args);
+  return elem;
 }
 
 static VALUE array_spec_rb_ary_clear(VALUE self, VALUE array) {
@@ -147,7 +149,9 @@ static VALUE array_spec_rb_ary_push(VALUE self, VALUE array, VALUE item) {
 static VALUE array_spec_rb_ary_cat(int argc, VALUE *argv, VALUE self) {
   VALUE ary, args;
   rb_scan_args(argc, argv, "1*", &ary, &args);
-  return rb_ary_cat(ary, RARRAY_PTR(args), RARRAY_LEN(args));
+  VALUE result = rb_ary_cat(ary, RARRAY_PTR(args), RARRAY_LEN(args));
+  RB_GC_GUARD(args);
+  return result;
 }
 
 static VALUE array_spec_rb_ary_reverse(VALUE self, VALUE array) {
