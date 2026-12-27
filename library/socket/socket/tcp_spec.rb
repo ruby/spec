@@ -120,17 +120,19 @@ describe 'Socket.tcp' do
         @families.should == [nil]
       end
 
-      it 'uses Socket.tcp_fast_fallback when fast_fallback is not passed' do
-        Socket.tcp_fast_fallback = false
-        @client = Socket.tcp('localhost', @port)
-        @families.should == [nil]
-        @client.close
-
-        @families.clear
+      it 'resolves each address family separately when Socket.tcp_fast_fallback is true' do
         Socket.tcp_fast_fallback = true
         @client = Socket.tcp('localhost', @port)
+
         @families.should_not.empty?
         (@families - [Socket::AF_INET6, Socket::AF_INET]).should == []
+      end
+
+      it 'resolves all address families at once when Socket.tcp_fast_fallback is false' do
+        Socket.tcp_fast_fallback = false
+        @client = Socket.tcp('localhost', @port)
+
+        @families.should == [nil]
       end
     end
   end
