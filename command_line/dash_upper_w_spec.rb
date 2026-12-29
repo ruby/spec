@@ -42,3 +42,15 @@ describe "The -W command line option with :no-experimental" do
     ruby_exe('p Warning[:experimental]', options: '-w -W:no-experimental').should == "false\n"
   end
 end
+
+describe "The -W command line option with :performance" do
+  it "enables performance warnings" do
+    ruby_exe('p Warning[:performance]', options: '-W:performance').should == "true\n"
+  end
+end
+
+describe "The -W command line option with :no-performance" do
+  it "suppresses previously enabled performance warnings" do
+    ruby_exe('p Warning[:performance]', options: '-W:performance -W:no-performance').should == "false\n"
+  end
+end
