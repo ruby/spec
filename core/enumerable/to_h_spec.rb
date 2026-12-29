@@ -61,6 +61,11 @@ describe "Enumerable#to_h" do
       ScratchPad.recorded.sort.should == [[[:a, 1]], [[:b, 2]]]
     end
 
+    it "passes only the element from #each_with_index to a single-parameter block" do
+      entries = [[:a, 1], [:b, 2]].each_with_index
+      entries.to_h { |entry| entry }.should == { a: 1, b: 2 }
+    end
+
     it "raises ArgumentError if block returns longer or shorter array" do
       -> do
         @enum.to_h { |k| [k, k.to_s, 1] }

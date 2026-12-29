@@ -14,6 +14,11 @@ describe 'Enumerable#uniq' do
     [0, 1, 2, 3].to_enum.uniq { |n| n.even? }.should == [0, 1]
   end
 
+  it 'passes only the element from #each_with_index to a single-parameter block' do
+    entries = [[:a, 1], [:a, 1], [:b, 2]].each_with_index
+    entries.uniq { |entry| entry }.should == [[[:a, 1], 0], [[:b, 2], 2]]
+  end
+
   it "uses eql? semantics" do
     [1.0, 1].to_enum.uniq.should == [1.0, 1]
   end
