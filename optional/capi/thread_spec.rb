@@ -1,4 +1,5 @@
 require_relative 'spec_helper'
+require_relative '../../core/fiber/fixtures/scheduler'
 require_relative '../../core/thread/shared/wakeup'
 
 load_extension("thread")
@@ -182,6 +183,46 @@ describe "C-API Thread function" do
 
       # Make sure it stopped and we got a proper value
       thr.value.should == true
+    end
+  end
+
+  ruby_version_is "3.4" do
+    describe "rb_nogvl with RB_NOGVL_OFFLOAD_SAFE" do
+      before :each do
+        @scheduler = FiberSpecs::LoggingScheduler.new
+        Fiber.set_scheduler(@scheduler)
+      end
+
+      after :each do
+        Fiber.set_scheduler(nil)
+      end
+
+      it "passes the operation to #blocking_operation_wait and returns the C function's result" do
+        calls = 0
+        @scheduler.define_singleton_method(:blocking_operation_wait) do |operation|
+          calls += 1
+          # Run in a blocking context so the operation does not re-enter the scheduler.
+          Fiber.blocking { operation.call }
+          :ignored
+        end
+
+        Fiber.new(blocking: false) { @t.rb_nogvl(true) }.resume.should == 1
+        calls.should == 1
+      end
+
+      it "runs the operation directly if the scheduler does not implement #blocking_operation_wait" do
+        Fiber.new(blocking: false) { @t.rb_nogvl(true) }.resume.should == 1
+      end
+
+      it "does not call #blocking_operation_wait in a blocking fiber" do
+        @scheduler.should_not_receive(:blocking_operation_wait)
+        Fiber.new(blocking: true) { @t.rb_nogvl(true) }.resume.should == 1
+      end
+
+      it "does not call #blocking_operation_wait without the flag" do
+        @scheduler.should_not_receive(:blocking_operation_wait)
+        Fiber.new(blocking: false) { @t.rb_nogvl(false) }.resume.should == 1
+      end
     end
   end
 
