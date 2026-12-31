@@ -16,6 +16,13 @@ describe "Enumerable#zip" do
     expected.size.should == 0
   end
 
+  it "yields the #each_with_index pair to a single-parameter block when given no arguments" do
+    entries = [[:a, 1], [:b, 2]].each_with_index
+    pairs = []
+    entries.zip { |pair| pairs << pair }
+    pairs.should == [[[:a, 1], 0], [[:b, 2], 1]]
+  end
+
   it "fills resulting array with nils if an argument array is too short" do
     EnumerableSpecs::Numerous.new(1,2,3).zip([4,5,6], [7,8]).should == [[1,4,7],[2,5,8],[3,6,nil]]
   end

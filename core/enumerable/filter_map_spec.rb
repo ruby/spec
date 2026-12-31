@@ -18,6 +18,11 @@ describe 'Enumerable#filter_map' do
     @numerous.filter_map { nil }.should == []
   end
 
+  it 'passes only the element from #each_with_index to a single-parameter block' do
+    entries = [[:a, 1], [:b, 2]].each_with_index
+    entries.filter_map { |entry| entry }.should == [[:a, 1], [:b, 2]]
+  end
+
   it 'returns an enumerator when no block given' do
     @numerous.filter_map.should.instance_of?(Enumerator)
   end
