@@ -85,6 +85,57 @@ describe 'Socket.tcp' do
       skip "all network interfaces down"
     end
   end
+
+  ruby_version_is "3.4" do
+    describe 'with a hostname' do
+      before do
+        @tcp_fast_fallback = Socket.tcp_fast_fallback
+        @getaddrinfo = getaddrinfo = Addrinfo.method(:getaddrinfo)
+        @families = families = []
+
+        # The address family is the only difference that does not depend on timing
+        Addrinfo.define_singleton_method(:getaddrinfo) do |host, port, family = nil, *args, **options|
+          families << family
+          getaddrinfo.call(host, port, family, *args, **options)
+        end
+      end
+
+      after do
+        Addrinfo.define_singleton_method(:getaddrinfo, @getaddrinfo)
+        Socket.tcp_fast_fallback = @tcp_fast_fallback
+      end
+
+      it 'resolves each address family separately when passed fast_fallback: true' do
+        Socket.tcp_fast_fallback = false
+        @client = Socket.tcp('localhost', @port, fast_fallback: true)
+
+        @families.should_not.empty?
+        (@families - [Socket::AF_INET6, Socket::AF_INET]).should == []
+      end
+
+      it 'resolves all address families at once when passed fast_fallback: false' do
+        Socket.tcp_fast_fallback = true
+        @client = Socket.tcp('localhost', @port, fast_fallback: false)
+
+        @families.should == [nil]
+      end
+
+      it 'resolves each address family separately when Socket.tcp_fast_fallback is true' do
+        Socket.tcp_fast_fallback = true
+        @client = Socket.tcp('localhost', @port)
+
+        @families.should_not.empty?
+        (@families - [Socket::AF_INET6, Socket::AF_INET]).should == []
+      end
+
+      it 'resolves all address families at once when Socket.tcp_fast_fallback is false' do
+        Socket.tcp_fast_fallback = false
+        @client = Socket.tcp('localhost', @port)
+
+        @families.should == [nil]
+      end
+    end
+  end
 end
 
 platform_is_not :windows do
@@ -122,6 +173,12 @@ platform_is_not :windows do
             ensure
               connection.close
             end
+          end
+
+          it 'connects over IPv4 when only the IPv4 address is listening and passed fast_fallback: false' do
+            @client = Socket.tcp('localhost', @port, connect_timeout: 10, fast_fallback: false)
+
+            @client.remote_address.ip_address.should == '127.0.0.1'
           end
         end
       end
